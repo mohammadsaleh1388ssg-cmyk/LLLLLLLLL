@@ -1,0 +1,15 @@
+{
+  "name": "orbit-ai-server",
+  "version": "1.5.0",
+  "private": true,
+  "description": "ORBIT AI web server with an interactive Node.js command console",
+  "scripts": {
+    "start": "node start.js",
+    "web": "node server.js",
+    "console": "node launcher.js",
+    "test": "node smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1b"><title>ORBIT AI | دستیار هوشمند</title>
+<style>
+:root{--bg:#080c18;--panel:#10182b;--panel2:#151f36;--line:#263653;--text:#edf3ff;--muted:#91a2bf;--accent:#7c5cff;--cyan:#37d7e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1c2350 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh;max-width:1500px;margin:auto;padding:18px;gap:16px}
+aside,.main{background:rgba(16,24,43,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0005}
+aside{padding:20px;display:flex;flex-direction:column;gap:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-size:24px;font-weight:bold;color:white;box-shadow:0 6px 25px #7c5cff55}.brand h1{font-size:19px;margin:0;letter-spacing:1px}.brand small{color:var(--muted);display:block;margin-top:5px}
+button,input,textarea{font:inherit}.new,.send,.save{border:0;border-radius:13px;padding:13px 15px;color:white;background:linear-gradient(110deg,var(--accent),#4a83e8);cursor:pointer;font-weight:bold}.new{width:100%}.side-title{color:var(--muted);font-size:12px;margin:8px 0}.history{overflow:auto;display:flex;flex-direction:column;gap:7px}.history button{background:transparent;border:1px solid transparent;color:#cbd7ed;text-align:right;padding:10px;border-radius:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history button:hover{background:var(--panel2);border-color:var(--line)}.side-bottom{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.9}
+.main{display:flex;flex-direction:column;min-height:calc(100vh - 36px);overflow:hidden}.top{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.top strong{font-size:15px}.status{font-size:12px;color:var(--cyan)}.messages{flex:1;overflow:auto;padding:28px max(5%,28px);display:flex;flex-direction:column;gap:18px}.welcome{text-align:center;margin:auto;max-width:620px}.orb{font-size:54px;margin-bottom:12px;filter:drop-shadow(0 0 22px #7c5cff)}.welcome h2{font-size:27px;margin:8px}.welcome p{color:var(--muted);line-height:2}.chips{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:22px}.chips button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:#dce7ff;padding:10px 13px;cursor:pointer}
+.msg{max-width:850px;width:fit-content;max-width:min(850px,90%);padding:15px 18px;border-radius:17px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-start;background:#252c55;border:1px solid #454c82}.assistant{align-self:flex-end;background:#131f32;border:1px solid #2a405d}.label{font-size:11px;color:var(--cyan);margin-bottom:5px}.composer{padding:16px 20px 20px;border-top:1px solid var(--line)}.inputbox{display:flex;gap:10px;background:#0a1121;border:1px solid #2b3d5b;border-radius:17px;padding:9px}.inputbox textarea{resize:none;min-height:48px;max-height:160px;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:12px;line-height:1.7}.send{align-self:flex-end;min-width:95px}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}.settings{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px}.settings.show{display:grid}.modal{width:min(480px,100%);background:#111b30;border:1px solid var(--line);border-radius:20px;padding:22px}.modal h3{margin-top:0}.modal label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}.modal input{width:100%;background:#080f1e;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;direction:ltr}.modal-actions{display:flex;gap:10px;margin-top:18px}.secondary{background:#26344d;border:1px solid var(--line);color:white;border-radius:12px;padding:12px;cursor:pointer}
+@media(max-width:760px){.app{display:block;padding:8px}.app aside{display:none}.main{min-height:calc(100vh - 16px)}.messages{padding:20px 12px}.top{padding:15px}.msg{max-width:96%}.send{min-width:70px}}
+</style></head>
+<body><div class="app">
+<aside><div class="brand"><div class="logo">✦</div><div><h1>ORBIT AI</h1><small>هوشمندتر فکر کن</small></div></div>
+<button class="new" id="newChat">＋ گفت‌وگوی جدید</button><div><div class="side-title">گفت‌وگوهای اخیر</div><div class="history" id="history"></div></div>
+<div class="side-bottom">نسخه ۱.۰ · رابط فارسی<br>برای اتصال به مدل هوش مصنوعی، سرور را راه‌اندازی کنید.</div></aside>
+<section class="main"><header class="top"><strong>✦ ORBIT AI <span style="color:var(--muted);font-weight:normal">/ دستیار شخصی شما</span></strong><div><span class="status" id="status">● آماده اتصال</span>　<button class="secondary" id="openSettings">تنظیمات</button></div></header>
+<div class="messages" id="messages"><div class="welcome" id="welcome"><div class="orb">✦</div><h2>سلام! من ORBIT AI هستم</h2><p>برای ایده‌پردازی، یادگیری، برنامه‌نویسی و پاسخ به پرسش‌هایت آماده‌ام.<br>پیامت را بنویس تا شروع کنیم.</p><div class="chips"><button>یک سایت ساده طراحی کن</button><button>هوش مصنوعی را توضیح بده</button><button>برای امروز برنامه‌ریزی کن</button></div></div></div>
+<div class="composer"><div class="inputbox"><textarea id="prompt" placeholder="پیامت را اینجا بنویس..." rows="1"></textarea><button class="send" id="send">ارسال ➤</button></div><div class="hint">پاسخ‌ها توسط مدل متصل‌شده تولید می‌شوند؛ اطلاعات مهم را بررسی کن.</div></div></section></div>
+<div class="settings" id="settings"><div class="modal"><h3>تنظیمات اتصال</h3><p style="color:var(--muted);font-size:13px;line-height:1.8">آدرس سرور بک‌اند را وارد کن. کلید API باید فقط در فایل تنظیمات سرور قرار بگیرد، نه این صفحه.</p><label>آدرس سرور</label><input id="serverUrl" placeholder="https://your-server.onrender.com"><div class="modal-actions"><button class="save" id="saveSettings">ذخیره</button><button class="secondary" id="closeSettings">بستن</button></div></div></div>
+<script>
+const $ = id => document.getElementById(id);
+function readSavedChats() {
+  try {
+    const value = JSON.parse(localStorage.getItem('orbit_chats') || '[]');
+    return Array.isArray(value) ? value.filter(c => c && Array.isArray(c.messages)) : [];
+  } catch (_) {
+    return [];
+  }
+}
+let chats = readSavedChats();
+let current = [];
+let activeChatId = null;
+let busy = false;
+$('serverUrl').value = localStorage.getItem('orbit_server') || (location.protocol === 'file:' ? 'http://localhost:3000' : location.origin);
+
+function makeId() {
+  return (globalThis.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+function persist() {
+  try { localStorage.setItem('orbit_chats', JSON.stringify(chats)); }
+  catch (_) { $('status').textContent = '● فضای ذخیره‌سازی مرورگر پر شده است'; }
+}
+function renderWelcome() {
+  $('messages').innerHTML = `
+    <div class="welcome">
+      <div class="orb">✦</div>
+      <h2>سلام! من ORBIT AI هستم</h2>
+      <p>برای ایده‌پردازی، یادگیری، برنامه‌نویسی و پاسخ به پرسش‌هایت آماده‌ام.<br>پیامت را بنویس تا شروع کنیم.</p>
+      <div class="chips">
+        <button class="suggestion">یک سایت ساده طراحی کن</button>
+        <button class="suggestion">هوش مصنوعی را توضیح بده</button>
+        <button class="suggestion">برای امروز برنامه‌ریزی کن</button>
+      </div>
+    </div>`;
+}
+function renderHistory() {
+  const history = $('history');
+  history.innerHTML = '';
+  chats.slice().reverse().forEach(chat => {
+    const button = document.createElement('button');
+    button.textContent = chat.title || 'گفت‌وگوی جدید';
+    button.dataset.chatId = chat.id;
+    button.onclick = () => {
+      const selected = chats.find(item => item.id === chat.id);
+      if (!selected) return;
+      activeChatId = selected.id;
+      current = JSON.parse(JSON.stringify(selected.messages));
+      renderMessages();
+    };
+    history.appendChild(button);
+  });
+}
+function renderMessages() {
+  const box = $('messages');
+  if (!current.length) {
+    renderWelcome();
+    return;
+  }
+  box.innerHTML = '';
+  current.forEach(message => {
+    const row = document.createElement('div');
+    row.className = 'msg ' + (message.role === 'user' ? 'user' : 'assistant');
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = message.role === 'user' ? 'شما' : 'ORBIT AI';
+    const content = document.createElement('div');
+    content.textContent = message.content;
+    row.append(label, content);
+    box.appendChild(row);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function saveChat() {
+  if (!current.length) return;
+  const title = current.find(m => m.role === 'user')?.content?.slice(0, 35) || 'گفت‌وگوی جدید';
+  if (activeChatId) {
+    const existing = chats.find(chat => chat.id === activeChatId);
+    if (existing) {
+      existing.title = title;
+      existing.messages = JSON.parse(JSON.stringify(current));
+    } else {
+      chats.push({ id: activeChatId, title, messages: JSON.parse(JSON.stringify(current)) });
+    }
+  } else {
+    activeChatId = makeId();
+    chats.push({ id: activeChatId, title, messages: JSON.parse(JSON.stringify(current)) });
+  }
+  chats = chats.slice(-40);
+  persist();
+  renderHistory();
+}
+async function send() {
+  const prompt = $('prompt');
+  const text = prompt.value.trim();
+  if (!text || busy) return;
+  const base = $('serverUrl').value.trim().replace(/\/+$/, '');
+  if (!base) {
+    $('settings').classList.add('show');
+    $('status').textContent = '● ابتدا آدرس سرور را وارد کنید';
+    return;
+  }
+  prompt.value = '';
+  current.push({ role: 'user', content: text });
+  renderMessages();
+  busy = true;
+  $('send').disabled = true;
+  $('status').textContent = '● در حال پاسخ‌گویی...';
+  current.push({ role: 'assistant', content: 'در حال فکر کردن...' });
+  renderMessages();
+  try {
+    const response = await fetch(base + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: current.slice(0, -1) }),
+      signal: AbortSignal.timeout(60000)
+    });
+    let data;
+    try { data = await response.json(); }
+    catch (_) { throw new Error('پاسخ سرور قابل خواندن نیست؛ آدرس سرور را بررسی کنید.'); }
+    if (!response.ok) throw new Error(data.error || `خطای سرور (${response.status})`);
+    if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('پاسخ مدل خالی بود.');
+    current.pop();
+    current.push({ role: 'assistant', content: data.reply });
+    renderMessages();
+    saveChat();
+    $('status').textContent = '● متصل';
+  } catch (error) {
+    current.pop();
+    const message = error.name === 'TimeoutError'
+      ? 'مهلت پاسخ‌گویی تمام شد. دوباره تلاش کنید.'
+      : (error.message || 'خطا در اتصال به سرور');
+    current.push({ role: 'assistant', content: 'خطا: ' + message + '\nآدرس سرور و وضعیت سرویس را بررسی کنید.' });
+    renderMessages();
+    $('status').textContent = '● خطای اتصال';
+  } finally {
+    busy = false;
+    $('send').disabled = false;
+  }
+}
+
+$('send').onclick = send;
+$('prompt').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    send();
+  }
+});
+$('messages').addEventListener('click', event => {
+  const suggestion = event.target.closest('.suggestion');
+  if (suggestion) {
+    $('prompt').value = suggestion.textContent;
+    send();
+  }
+});
+$('newChat').onclick = () => {
+  current = [];
+  activeChatId = null;
+  $('prompt').value = '';
+  renderMessages();
+};
+$('openSettings').onclick = () => $('settings').classList.add('show');
+$('closeSettings').onclick = () => $('settings').classList.remove('show');
+$('saveSettings').onclick = () => {
+  const url = $('serverUrl').value.trim().replace(/\/+$/, '');
+  $('serverUrl').value = url;
+  localStorage.setItem('orbit_server', url);
+  $('settings').classList.remove('show');
+  $('status').textContent = url ? '● آدرس سرور ذخیره شد' : '● آدرس سرور تنظیم نشده';
+};
+renderHistory();
+if (!current.length) renderWelcome();
+if (localStorage.getItem('orbit_server')) $('status').textContent = '● آدرس سرور ذخیره شده';
+</script></body></html>
